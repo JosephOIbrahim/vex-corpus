@@ -34,10 +34,12 @@ vex-corpus gives AI tools VEX code they can search and learn from, with a topic 
 
 **Read it in Python**
 
+Run this from a clone. If you downloaded only the file, use its own path.
+
 ```python
 import json
 
-with open("merged_corpus.jsonl", encoding="utf-8") as f:
+with open("output/corpus/merged_corpus.jsonl", encoding="utf-8") as f:
     chunks = [json.loads(line) for line in f if line.strip()]
 
 hits = [c for c in chunks if "pcopen" in (c.get("functions_referenced") or [])]
@@ -140,9 +142,9 @@ Fifteen smaller topics share 30 examples. The other 434 have no topic.
 |:---|---:|:---|
 | **[Joy of VEX videos](https://www.youtube.com/playlist?list=PLTXmnikJEYnBtSfn4LwKx5vpopwrInp18)** | 1,633 | Matt Estela, recorded by Peter Arcara for SideFX. CC BY-SA |
 | **[SideFX VEX reference](https://www.sidefx.com/docs/houdini/vex/)** | 605 | © SideFX. For reference indexing only |
-| **[cgwiki](https://tokeru.com/cgwiki)** | 191 | Matt Estela |
+| **[cgwiki](https://tokeru.com/cgwiki)** | 191 | Matt Estela. Check the site's terms before reuse |
 | **VEX Blueprints** | 84 | Curated production patterns |
 
 ### License
 
-**MIT for the pipeline and tools.** The examples keep the terms above. There is no separate license file yet.
+**MIT for the pipeline and tools.** The examples keep the terms above. There is no license file in the repo yet.
