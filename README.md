@@ -1,55 +1,69 @@
-# vex-corpus
+<p>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/readme/wordmark-dark.svg">
+    <img src="assets/readme/wordmark.svg" alt="vex-corpus" width="418">
+  </picture>
+</p>
 
-A curated dataset of **2,513 labeled VEX code examples** for training, RAG retrieval, and AI-assisted Houdini workflows. Each chunk includes working code, difficulty ratings, topic classification, and rich metadata extracted via a multi-stage LLM enrichment pipeline.
+# 2,513 labeled VEX examples.
 
-Built to feed the knowledge layer of [**Synapse**](https://github.com/JosephOIbrahim/Synapse) -- an AI exoskeleton for SideFX Houdini.
+vex-corpus gives AI tools VEX code they can search and learn from, with a topic and difficulty on each example.
 
-## Dataset at a Glance
+<br>
 
-| Metric | Value |
-|--------|-------|
-| Total chunks | 2,513 |
-| LLM-enriched | 2,079 (83%) |
-| Chunks with code | 2,083 |
-| Unique topics | 28 |
-| Corpus size | 5.3 MB (JSONL) |
-| Format | Newline-delimited JSON |
+<a href="https://github.com/JosephOIbrahim/vex-corpus/raw/master/output/corpus/merged_corpus.jsonl"><img src="assets/readme/download-the-dataset.svg" alt="Download the dataset" height="64"></a>
 
-### Sources
+<sub>One JSONL file, about 5 MB · No setup needed to read it<br>The scripts need Python 3.11 or newer.</sub>
 
-| Source | Chunks | Description |
-|--------|--------|-------------|
-| [Joy of VEX](https://www.youtube.com/playlist?list=PLTXmnikJEYnBtSfn4LwKx5vpopwrInp18) | 1,633 | Matt Estela's tutorial series (YouTube recordings by Peter Arcara / SideFX) |
-| [SideFX VEX Reference](https://www.sidefx.com/docs/houdini/vex/) | 605 | Official VEX function documentation |
-| [cgwiki VEX](https://tokeru.com/cgwiki) | 191 | Matt Estela's written VEX guides |
-| VEX Blueprints | 84 | Curated production patterns |
+<br>
 
-### Topic Distribution
+> [!WARNING]
+> **The examples belong to their original authors.** Joy of VEX is CC BY-SA, and SideFX's documentation is © SideFX. [Check the sources](#03-reference) before you reuse or republish them.
 
-| Topic | Chunks | | Topic | Chunks |
-|-------|-------:|-|-------|-------:|
-| Math Operations | 981 | | Noise Patterns | 41 |
-| Point Cloud Ops | 318 | | Matrix Transforms | 17 |
-| Channel References | 169 | | Field Analysis | 15 |
-| Geometry Creation | 161 | | Loop Patterns | 12 |
-| Edge & Topology | 88 | | String Operations | 6 |
-| Color Operations | 79 | | Other (9 topics) | 17 |
-| Flow & Visualization | 61 | | |
-| Attribute Operations | 55 | | |
-| Conditional Logic | 52 | | |
+<br>
 
-### Difficulty Breakdown
+| Go to | When you want to |
+|:---|:---|
+| **[01 Use it](#01-use-it)** | Search the examples, or send them to Synapse |
+| **[02 What's inside](#02-whats-inside)** | See topics, levels and sources |
+| **[03 Reference](#03-reference)** | Read the docs, credits and license |
 
-| Level | Chunks |
-|-------|-------:|
-| Beginner | 257 |
-| Intermediate | 1,989 |
-| Advanced | 251 |
-| Expert | 16 |
+<img src="assets/readme/section-1.svg" alt="Section 1 of 3" width="100%" height="80">
 
-## Chunk Schema
+## 01 Use it
 
-Each JSONL line contains a self-describing chunk with 33 fields:
+**Read it in Python**
+
+```python
+import json
+
+with open("merged_corpus.jsonl", encoding="utf-8") as f:
+    chunks = [json.loads(line) for line in f if line.strip()]
+
+hits = [c for c in chunks if "pcopen" in (c.get("functions_referenced") or [])]
+print(len(hits))  # 139
+```
+
+<br>
+
+**Send it to Synapse**
+
+[Synapse](https://github.com/JosephOIbrahim/Synapse) is the Houdini assistant this data was made for. Put both repos side by side, then preview the change:
+
+```bash
+git clone https://github.com/JosephOIbrahim/vex-corpus.git
+cd vex-corpus
+python scripts/sync_to_synapse.py --dry-run
+```
+
+If it looks right, run it again without `--dry-run`. It writes 14 reference pages and updates Synapse's search index.
+
+<br>
+
+<details>
+<summary><strong>What one example looks like</strong></summary>
+
+<br>
 
 ```json
 {
@@ -57,163 +71,78 @@ Each JSONL line contains a self-describing chunk with 33 fields:
   "title": "Setting Color from Normal",
   "llm_topic": "color_operations",
   "difficulty": "beginner",
-  "content": "Sets the color attribute (@Cd) equal to the normal vector...",
   "code_blocks": [{"code": "@Cd = @N;", "is_complete": true}],
-  "functions_referenced": [],
   "attributes_read": ["N"],
   "attributes_written": ["Cd"],
-  "vex_context": ["sop"],
-  "alternative_prompts": ["attributes", "normals", "color space"],
-  "source_id": "joy-of-vex-youtube",
-  "source_url": "https://www.youtube.com/watch?v=...",
-  "source_authority": 0.9,
-  "llm_complexity": "O(1)",
-  "llm_code_quality": "clean",
-  "llm_bugs": [],
-  "llm_bottlenecks": [],
-  "checksum": "62413ae2..."
+  "source_id": "joy-of-vex-youtube"
 }
 ```
 
-See `docs/CHUNK_SCHEMA.md` for the complete field reference.
+This is shortened. **[See every field](docs/CHUNK_SCHEMA.md)**
 
-## Synapse Integration
+</details>
 
-The `sync_to_synapse.py` script transforms the corpus into Synapse's RAG format:
+<img src="assets/readme/section-2.svg" alt="Section 2 of 3" width="100%" height="80">
 
-```bash
-# Preview what will be generated
-python scripts/sync_to_synapse.py --dry-run
+## 02 What's inside
 
-# Sync to Synapse (auto-detects sibling Synapse/ directory)
-python scripts/sync_to_synapse.py
+**2,083 of the 2,513 examples include code.** Local AI models added topics and notes to 2,079 of them, so expect some labels to be wrong.
 
-# Force re-sync even if corpus hasn't changed
-python scripts/sync_to_synapse.py --force
+| Level | Examples |
+|:---|---:|
+| **Beginner** | 257 |
+| **Intermediate** | 1,989 |
+| **Advanced** | 251 |
+| **Expert** | 16 |
 
-# Point to a custom Synapse location
-python scripts/sync_to_synapse.py --synapse /path/to/Synapse
-```
+<br>
 
-This generates:
-- **14 markdown reference files** in `Synapse/rag/skills/houdini21-reference/` (one per major topic + misc)
-- **Semantic index entries** merged into `semantic_index.json` (keyword search)
-- **Agent routing entries** merged into `agent_relevance_map.json` (all VEX topics route to `sop_agent`)
-- **Manifest file** for incremental sync (skips if corpus unchanged)
+<details>
+<summary><strong>See the topics</strong></summary>
 
-All generated files use a `vex_corpus_` prefix to avoid collisions with Synapse's curated content.
+<br>
 
-## Pipeline Architecture
+| Topic | Examples |
+|:---|---:|
+| Math operations | 981 |
+| Point clouds | 318 |
+| Channel references | 169 |
+| Geometry creation | 161 |
+| Edges and topology | 88 |
+| Color | 79 |
+| Flow and visualization | 61 |
+| Attributes | 55 |
+| Conditional logic | 52 |
+| Noise | 41 |
+| Matrix transforms | 17 |
+| Field analysis | 15 |
+| Loops | 12 |
 
-The corpus is built through a multi-stage enrichment pipeline using local LLMs via [Ollama](https://ollama.com/):
+Fifteen smaller topics share 30 examples. The other 434 have no topic.
 
-```
-Sources --> Ingestion --> Tier 1 Classification --> Tier 2 Generation --> Merge --> Export
-                |           (nemotron-mini)          (nemotron-3-nano)
-                |           - VEX context            - prompt generation
-                |           - attribute extraction   - explanation
-                |           - function detection     - difficulty rating
-                |           - bug detection
-                |           - complexity analysis
-                |           - topic classification
-                v
-            Dedup (SHA256)
-```
+</details>
 
-**Tier 1** (nemotron-mini 4.2B): Fast classification -- context, attributes, functions, bugs, complexity, topic.
+<img src="assets/readme/section-3.svg" alt="Section 3 of 3" width="100%" height="80">
 
-**Tier 2** (nemotron-3-nano 31.6B): Deep generation -- natural language prompts, explanations, difficulty ratings.
+## 03 Reference
 
-## Getting Started
+| Page | What it holds |
+|:---|:---|
+| **[Full guide](docs/guide.md)** | The pipeline, project map, setup and tests |
+| **[Fields](docs/CHUNK_SCHEMA.md)** | What every field means |
+| **[Architecture](docs/ARCHITECTURE.md)** | How data moves through the pipeline |
 
-### Prerequisites
+<br>
 
-- Python 3.11+
-- [Ollama](https://ollama.com/) running locally (only needed for re-enrichment)
+### Sources and credits
 
-### Install
+| Source | Examples | Credit and terms |
+|:---|---:|:---|
+| **[Joy of VEX videos](https://www.youtube.com/playlist?list=PLTXmnikJEYnBtSfn4LwKx5vpopwrInp18)** | 1,633 | Matt Estela, recorded by Peter Arcara for SideFX. CC BY-SA |
+| **[SideFX VEX reference](https://www.sidefx.com/docs/houdini/vex/)** | 605 | © SideFX. For reference indexing only |
+| **[cgwiki](https://tokeru.com/cgwiki)** | 191 | Matt Estela |
+| **VEX Blueprints** | 84 | Curated production patterns |
 
-```bash
-git clone https://github.com/JosephOIbrahim/vex-corpus.git
-cd vex-corpus
-pip install -e ".[dev]"
-```
+### License
 
-### Use the Corpus Directly
-
-The pre-built corpus is at `output/corpus/merged_corpus.jsonl`. No pipeline run needed:
-
-```python
-import json
-
-with open("output/corpus/merged_corpus.jsonl", encoding="utf-8") as f:
-    chunks = [json.loads(line) for line in f if line.strip()]
-
-# Find all pcopen examples
-pcopen_chunks = [c for c in chunks if "pcopen" in c.get("functions_referenced", [])]
-print(f"Found {len(pcopen_chunks)} pcopen examples")
-```
-
-### Re-run the Pipeline
-
-Only needed if you're adding new sources or re-enriching:
-
-```bash
-# Pull required Ollama models
-ollama pull nemotron-mini
-ollama pull nemotron-3-nano
-
-# Run the pipeline
-python scripts/run_pipeline.py
-```
-
-### Run Tests
-
-```bash
-python -m pytest tests/ -v
-```
-
-## Project Structure
-
-```
-vex-corpus/
-├── config/
-│   ├── models.yaml              # Ollama model routing and task config
-│   └── sources.yaml             # Source registry with authority weights
-├── data/
-│   └── joy_of_vex_corpus.jsonl  # 1,633 imported Joy of VEX samples
-├── output/
-│   └── corpus/
-│       └── merged_corpus.jsonl  # The enriched corpus (2,513 chunks)
-├── scripts/
-│   ├── sync_to_synapse.py       # Export to Synapse RAG format
-│   ├── merge_sources.py         # Merge multiple source JSONL files
-│   ├── import_joy_of_vex.py     # Import from Joy of VEX data
-│   ├── run_pipeline.py          # Run the enrichment pipeline
-│   └── enrichment/              # LLM enrichment modules
-├── pipeline/
-│   ├── intake.py                # VEXParser, IntakePipeline
-│   ├── watcher.py               # File system watcher
-│   └── schema.py                # Chunk schema definitions
-├── ollama/src/
-│   ├── client.py                # Async Ollama client
-│   ├── dispatcher.py            # Task routing and consensus
-│   └── prompts.py               # LLM task prompts
-├── tests/
-│   └── test_sync_to_synapse.py  # 52 tests for sync pipeline
-└── docs/
-    ├── CHUNK_SCHEMA.md          # Full field reference
-    ├── ARCHITECTURE.md          # Data flow diagrams
-    └── SOURCES.md               # Source documentation
-```
-
-## Attribution
-
-- **Joy of VEX** content by Matt Estela ([tokeru.com/cgwiki](https://tokeru.com/cgwiki)), licensed under CC BY-SA
-- YouTube recordings by Peter Arcara, published on the [SideFX Houdini channel](https://www.youtube.com/playlist?list=PLTXmnikJEYnBtSfn4LwKx5vpopwrInp18)
-- SideFX VEX documentation is (c) SideFX, used for reference indexing only
-- This pipeline and its tooling are original work
-
-## License
-
-MIT
+**MIT for the pipeline and tools.** The examples keep the terms above. There is no separate license file yet.
